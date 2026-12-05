@@ -220,7 +220,7 @@ const SETTINGS_TABS = {
         ${st.state === 'error' || nd ? '<button class="ghost" data-act="retrysync">Retry sync now</button>' : ''}`
       : `<p class="small">Cloud sync isn't available in this view${st.state === 'offline' ? ' (no connection)' : ''}, so data stays on this phone. Use backups below to move it.</p>`}</section>
     <section class="card"><h3>Backup file</h3><p class="small">Save everything to one file you can keep, email to yourself, or import on another phone.</p>
-      <div class="field"><label for="exppass">Passphrase (optional, encrypts the file)</label><input id="exppass" type="password" autocomplete="new-password"><small>If you forget it, the file can't be opened.</small></div>
+      <div class="field"><label for="exppass">Passphrase (optional, encrypts the file)</label><input id="exppass" type="text" class="masked" autocomplete="off"><small>If you forget it, the file can't be opened.</small></div>
       <div class="row2"><button class="btn" data-act="export">Export backup</button><label class="btn ghost file">Import backup<input type="file" accept=".json,application/json" data-ch="importfile" hidden></label></div>
       <details><summary>Or paste backup text</summary><textarea id="imppaste" rows="5" class="mono"></textarea><button class="ghost" data-act="importpaste">Import pasted text</button></details></section>
     <section class="card"><h3>Spreadsheets (CSV)</h3><div class="field"><label for="csvent">Export a module</label><select id="csvent">${Object.keys(ENT).map(e => `<option value="${e}">${esc(ENT[e].p)}</option>`).join('')}</select></div>
@@ -299,7 +299,7 @@ let lastActive = Date.now();
 ['pointerdown', 'keydown'].forEach(ev => document.addEventListener(ev, () => lastActive = Date.now(), { passive: true }));
 setInterval(() => { if (prefs().pinHash && !LOCKED && Date.now() - lastActive > (prefs().lockMin || 5) * 60000) { LOCKED = true; closeAllModals(); render(); } }, 15000);
 document.addEventListener('visibilitychange', () => { if (document.hidden) idbFlush(); });
-function lockScreen() { return `<div class="lock"><h1>0h $hit</h1><p>Enter your passcode</p><form id="unlock"><input id="pin" type="password" inputmode="numeric" autocomplete="off" maxlength="8" aria-label="Passcode"><button class="btn" data-act="unlock">Unlock</button></form><p class="mut small">Forgot it? Clearing this site's data in your browser removes the passcode. Synced data stays safe in the cloud.</p></div>`; }
+function lockScreen() { return `<div class="lock"><h1>0h $hit</h1><p>Enter your passcode</p><form id="unlock"><input id="pin" type="text" class="masked" inputmode="numeric" autocomplete="off" maxlength="8" aria-label="Passcode"><button class="btn" data-act="unlock">Unlock</button></form><p class="mut small">Forgot it? Clearing this site's data in your browser removes the passcode. Synced data stays safe in the cloud.</p></div>`; }
 ACT.unlock = async () => { const v = $('#pin').value; if (await sha256(prefs().pinSalt + v) === prefs().pinHash) { LOCKED = false; lastActive = Date.now(); render(); } else { $('#pin').value = ''; toast('Wrong passcode'); } };
 ACT.setpin = async () => {
   const v = await askForm('Set passcode', [F('pin', 'New passcode (4–8 digits)', 'text', { req: 1 }), F('pin2', 'Repeat it', 'text', { req: 1 })], {}, { ok: 'Save' });
